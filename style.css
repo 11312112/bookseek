@@ -687,3 +687,18 @@ html.night-mode::-webkit-scrollbar-thumb {
 html.night-mode .book-cover-3d-img {
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.75));
 }
+
+.site-header .nav-btn,
+#auth-header-area .btn,
+.night-toggle-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 991.98px) {
+  .site-header .nav-btn {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    font-size: 0.8125rem;
+  }
+}
