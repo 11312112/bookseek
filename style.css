@@ -1,0 +1,689 @@
+/* ==================== 基礎色票與字型系統 ==================== */
+:root {
+  --color-paper: #FAF8F5;
+  --color-card: #FFFFFF;
+  --color-ink: #1E293B;
+  --color-muted: #64748B;
+  --color-forest: #1B4332;
+  --color-forest-light: #2D6A4F;
+  --color-forest-pale: #E8F3EE;
+  --color-amberwarm: #D97706;
+  --color-amberwarm-light: #FEF3C7;
+  --color-amberwarm-border: #F59E0B;
+  --color-line: #E2DDD5;
+
+  /* 舊版／第二版變數別名相容 */
+  --bg-paper: var(--color-paper);
+  --bg-card: var(--color-card);
+  --text-ink: var(--color-ink);
+  --text-muted: var(--color-muted);
+  --forest: var(--color-forest);
+  --forest-light: var(--color-forest-light);
+  --forest-pale: var(--color-forest-pale);
+  --amberwarm: var(--color-amberwarm);
+  --amberwarm-light: var(--color-amberwarm-light);
+  --line: var(--color-line);
+}
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+.font-serif-tc {
+  font-family: 'Noto Serif TC', serif !important;
+}
+
+.font-mono-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* ==================== 自訂語意色彩與背景 ==================== */
+.bg-paper { background-color: var(--color-paper) !important; }
+.bg-paper-50 { background-color: rgba(250, 248, 245, 0.5) !important; }
+.bg-paper-60 { background-color: rgba(250, 248, 245, 0.6) !important; }
+.bg-card { background-color: var(--color-card) !important; }
+.bg-card-80 { background-color: rgba(255, 255, 255, 0.85) !important; }
+.bg-forest { background-color: var(--color-forest) !important; }
+.bg-forest-pale { background-color: var(--color-forest-pale) !important; }
+.bg-forest-pale-70 { background-color: rgba(232, 243, 238, 0.7) !important; }
+.bg-forest-pale-80 { background-color: rgba(232, 243, 238, 0.8) !important; }
+.bg-amberwarm { background-color: var(--color-amberwarm) !important; }
+.bg-amberwarm-light-60 { background-color: rgba(254, 243, 199, 0.6) !important; }
+
+.text-ink { color: var(--color-ink) !important; }
+.text-ink-90 { color: rgba(30, 41, 59, 0.9) !important; }
+.text-ink-95 { color: rgba(30, 41, 59, 0.95) !important; }
+.text-muted-custom { color: var(--color-muted) !important; }
+.text-forest { color: var(--color-forest) !important; }
+.text-amber-400 { color: #fbbf24 !important; }
+.text-amber-900 { color: #78350f !important; }
+.text-amber-800-90 { color: rgba(146, 64, 14, 0.9) !important; }
+.text-emerald-200 { color: #a7f3d0 !important; }
+.text-emerald-400 { color: #34d399 !important; }
+
+.border-line { border-color: var(--color-line) !important; }
+.border-forest { border-color: var(--color-forest) !important; }
+.border-forest-25 { border-color: rgba(27, 67, 50, 0.25) !important; }
+.border-forest-30 { border-color: rgba(27, 67, 50, 0.3) !important; }
+.border-forest-40 { border-color: rgba(27, 67, 50, 0.4) !important; }
+.border-amberwarm-border-50 { border-color: rgba(245, 158, 11, 0.5) !important; }
+.border-amberwarm-border-60 { border-color: rgba(245, 158, 11, 0.6) !important; }
+.border-amberwarm-border-70 { border-color: rgba(245, 158, 11, 0.7) !important; }
+
+/* ==================== 卷軸與頁面淡入動畫 ==================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.fade-in {
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== 版心容器 (max-w-6xl / 1152px) ==================== */
+.container-seek {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-seek {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+/* ==================== 頂部導覽列與手機底部導覽列 ==================== */
+.site-header {
+  background-color: rgba(250, 248, 245, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-line);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  z-index: 1040;
+}
+
+.brand-logo-box {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-forest);
+  color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.brand-btn:hover .brand-logo-box {
+  background-color: var(--color-forest-light);
+}
+
+.nav-btn {
+  color: var(--color-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-btn:hover {
+  color: var(--color-ink);
+  background-color: rgba(226, 221, 213, 0.4);
+}
+
+.nav-btn.active-nav {
+  background-color: var(--color-forest-pale) !important;
+  color: var(--color-forest) !important;
+  font-weight: 600 !important;
+}
+
+.mobile-nav {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--color-line);
+  height: 4rem;
+  z-index: 1040;
+}
+
+/* ==================== 按鈕與購書通路色票 ==================== */
+.btn-forest {
+  background-color: var(--color-forest);
+  color: #ffffff;
+  border: none;
+  transition: background-color 0.15s ease;
+}
+
+.btn-forest:hover {
+  background-color: var(--color-forest-light);
+  color: #ffffff;
+}
+
+.btn-amberwarm {
+  background-color: var(--color-amberwarm);
+  color: #ffffff;
+  border: none;
+  transition: background-color 0.15s ease;
+}
+
+.btn-amberwarm:hover {
+  background-color: #b45309;
+  color: #ffffff;
+}
+
+.night-toggle-btn {
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.night-toggle-btn:hover {
+  border-color: var(--color-forest);
+}
+
+/* 購書通路專屬按鈕顏色 */
+.store-btn-books { background-color: #007A33; color: #ffffff; }
+.store-btn-books:hover { background-color: #006128; color: #ffffff; }
+
+.store-btn-eslite { background-color: #2B4C3F; color: #ffffff; }
+.store-btn-eslite:hover { background-color: #1E362D; color: #ffffff; }
+
+.store-btn-kingstone { background-color: #B91C1C; color: #ffffff; }
+.store-btn-kingstone:hover { background-color: #991B1B; color: #ffffff; }
+
+.store-btn-readmoo { background-color: #0284C7; color: #ffffff; }
+.store-btn-readmoo:hover { background-color: #0369A1; color: #ffffff; }
+
+/* ==================== Hero Banner 漸層與圓形裝飾 ==================== */
+.hero-banner-box {
+  background-color: var(--color-forest);
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .hero-banner-box {
+    padding: 2.5rem;
+  }
+}
+
+.hero-circle-1 {
+  position: absolute;
+  right: -3rem;
+  bottom: -3rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.hero-circle-2 {
+  position: absolute;
+  right: 4rem;
+  top: -2.5rem;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 9999px;
+  background-color: rgba(217, 119, 6, 0.2);
+  pointer-events: none;
+}
+
+.hero-tag-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: none;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  transition: background-color 0.15s ease;
+}
+
+.hero-tag-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ==================== 書籍封面漸層色票與卡片樣式 ==================== */
+.grad-emerald-teal { background: linear-gradient(to bottom right, #065f46, #042f2e); }
+.grad-amber-yellow { background: linear-gradient(to bottom right, #fbbf24, #ca8a04); }
+.grad-slate-zinc { background: linear-gradient(to bottom right, #1e293b, #09090b); }
+.grad-blue-indigo { background: linear-gradient(to bottom right, #1e3a8a, #1e1b4b); }
+.grad-amber-stone { background: linear-gradient(to bottom right, #b45309, #1c1917); }
+.grad-teal-emerald { background: linear-gradient(to bottom right, #115e59, #022c22); }
+
+.book-cover-shadow {
+  box-shadow: 4px 6px 14px rgba(27, 67, 50, 0.16), inset 2px 0 4px rgba(255, 255, 255, 0.25);
+}
+
+.book-card-item,
+.book-card-hover {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.book-card-item:hover,
+.book-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 41, 59, 0.08) !important;
+}
+
+.book-card-cover-sm {
+  width: 5rem;
+  height: 7rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem;
+  transition: transform 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .book-card-cover-sm {
+    width: 6rem;
+    height: 8rem;
+  }
+}
+
+.book-card-item:hover .book-card-cover-sm,
+.book-card-hover:hover .book-cover-shadow {
+  transform: scale(1.02);
+}
+
+.book-card-title {
+  transition: color 0.15s ease;
+}
+
+.book-card-item:hover .book-card-title,
+.book-card-hover:hover h3 {
+  color: #10b981 !important;
+}
+
+.card-footer-seek,
+.card-footer {
+  background-color: rgba(250, 248, 245, 0.65);
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==================== 表單輸入框樣式 ==================== */
+.form-field {
+  background-color: rgba(250, 248, 245, 0.5);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.form-field:focus {
+  outline: none;
+  border-color: var(--color-forest);
+  box-shadow: none;
+}
+
+/* ==================== 3D 雙面書頁翻轉特效 (正面星等 / 背面評論) ==================== */
+.review-flip-scene {
+  perspective: 1400px;
+  height: 270px;
+}
+
+@media (min-width: 640px) {
+  .review-flip-scene {
+    height: 285px;
+  }
+}
+
+.review-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+.review-flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.review-flip-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1rem;
+  box-shadow:
+    0 4px 14px rgba(30, 41, 59, 0.06),
+    inset 4px 0 10px rgba(180, 165, 140, 0.12);
+  transition: box-shadow 0.25s ease;
+}
+
+.review-flip-card:hover .review-flip-face {
+  box-shadow:
+    0 10px 24px rgba(27, 67, 50, 0.14),
+    inset 4px 0 10px rgba(180, 165, 140, 0.16);
+}
+
+.book-page-texture {
+  background-color: #fffdf9;
+  background-image:
+    linear-gradient(to right, rgba(160, 145, 120, 0.12) 0%, transparent 6%),
+    radial-gradient(rgba(180, 165, 140, 0.08) 1px, transparent 0);
+  background-size: 100% 100%, 16px 16px;
+}
+
+.review-face-front {
+  transform: rotateY(0deg);
+  z-index: 2;
+}
+
+.review-face-back {
+  transform: rotateY(180deg);
+  z-index: 1;
+}
+
+.spoiler-badge {
+  background-color: var(--color-amberwarm-light);
+  color: #78350f;
+  border: 1px solid rgba(245, 158, 11, 0.6);
+}
+
+/* ==================== 彈出視窗與 Toast ==================== */
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.toast-container-seek {
+  position: fixed;
+  bottom: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1060;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .toast-container-seek {
+    bottom: 2rem;
+  }
+}
+
+/* ==================== 16:00 ~ 05:00 夜覽模式 (黑底護眼深色主題) ==================== */
+html.night-mode,
+html.night-mode body {
+  background-color: #050505 !important;
+  color: #f3f4f6 !important;
+}
+
+/* 全域文字防黑字修正 */
+html.night-mode .text-dark,
+html.night-mode .text-body,
+html.night-mode .text-black,
+html.night-mode .text-black-50,
+html.night-mode h1,
+html.night-mode h2,
+html.night-mode h3,
+html.night-mode h4,
+html.night-mode h5,
+html.night-mode h6,
+html.night-mode p,
+html.night-mode label,
+html.night-mode strong,
+html.night-mode small,
+html.night-mode .form-label,
+html.night-mode .form-check-label {
+  color: #f3f4f6 !important;
+}
+
+html.night-mode .text-secondary,
+html.night-mode .text-muted,
+html.night-mode .form-text {
+  color: #9ca3af !important;
+}
+
+html.night-mode .site-header,
+html.night-mode .mobile-nav {
+  background-color: rgba(10, 10, 10, 0.95) !important;
+  border-color: #262626 !important;
+}
+
+html.night-mode .brand-title,
+html.night-mode .accent-link {
+  color: #6ee7b7 !important;
+}
+
+html.night-mode .nav-btn {
+  color: #9ca3af !important;
+}
+
+html.night-mode .nav-btn.active-nav {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+}
+
+html.night-mode .bg-paper,
+html.night-mode .bg-paper-50 {
+  background-color: #121212 !important;
+}
+
+html.night-mode .bg-card,
+html.night-mode .bg-card-80,
+html.night-mode .book-card-item,
+html.night-mode .book-card-hover,
+html.night-mode .modal-content,
+html.night-mode .dropdown-menu,
+html.night-mode #review-book-dropdown,
+html.night-mode .auth-modal-backdrop > div {
+  background-color: #161616 !important;
+  border-color: #2a2a2a !important;
+  color: #f3f4f6 !important;
+}
+
+html.night-mode .card-footer-seek,
+html.night-mode .card-footer,
+html.night-mode .site-footer {
+  background-color: #101010 !important;
+  border-color: #2a2a2a !important;
+}
+
+html.night-mode .border-line {
+  border-color: #2a2a2a !important;
+}
+
+html.night-mode .text-ink,
+html.night-mode .text-ink-90,
+html.night-mode .text-ink-95 {
+  color: #f3f4f6 !important;
+}
+
+html.night-mode .text-muted-custom {
+  color: #9ca3af !important;
+}
+
+html.night-mode .badge-pill,
+html.night-mode .wishlist-btn.is-saved {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(110, 231, 183, 0.4) !important;
+  color: #6ee7b7 !important;
+}
+
+html.night-mode .cat-pill:not(.active),
+html.night-mode .store-cat-pill:not(.active),
+html.night-mode .store-brand-pill:not(.active) {
+  background-color: #181818 !important;
+  border-color: #2e2e2e !important;
+  color: #d1d5db !important;
+}
+
+html.night-mode .form-field {
+  background-color: #1c1c1c !important;
+  border-color: #333333 !important;
+  color: #f9fafb !important;
+}
+
+html.night-mode .form-field::placeholder,
+html.night-mode input::placeholder,
+html.night-mode textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+/* 保留書本封面、橫幅與主要按鈕為白色字 */
+html.night-mode .book-cover-shadow,
+html.night-mode .book-cover-shadow h2,
+html.night-mode .book-cover-shadow h3,
+html.night-mode .book-cover-shadow p,
+html.night-mode .book-cover-shadow span,
+html.night-mode .hero-banner-box,
+html.night-mode .hero-banner-box h1,
+html.night-mode .hero-banner-box p,
+html.night-mode .hero-banner-box span,
+html.night-mode .btn-forest,
+html.night-mode .btn-amberwarm {
+  color: #ffffff !important;
+}
+
+html.night-mode .text-amber-400,
+html.night-mode .text-warning {
+  color: #fbbf24 !important;
+}
+
+html.night-mode .spoiler-badge {
+  background-color: rgba(217, 119, 6, 0.22) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+
+html.night-mode .spoiler-box {
+  background-color: rgba(217, 119, 6, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.night-mode .spoiler-title {
+  color: #fcd34d !important;
+}
+
+html.night-mode .spoiler-desc {
+  color: #fde68a !important;
+}
+
+html.night-mode .night-toggle-btn {
+  background-color: #1f1f1f !important;
+  border-color: #3f3f46 !important;
+  color: #fde047 !important;
+}
+
+html.night-mode .book-page-texture {
+  background-color: #18181b !important;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.45) 0%, transparent 7%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0) !important;
+  background-size: 100% 100%, 16px 16px !important;
+}
+
+html.night-mode .page-divider {
+  border-color: #2e2e32 !important;
+}
+
+html.night-mode .review-flip-face {
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.65),
+    inset 4px 0 12px rgba(0, 0, 0, 0.45);
+}
+
+html.night-mode::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+}
+
+/* ==================== 實體書籍封面圖片尺寸與立體書架質感 ==================== */
+.book-cover-img-wrap {
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.book-detail-cover {
+  width: 13rem;
+  height: 15.5rem;
+}
+
+.book-wishlist-cover {
+  width: 4.5rem;
+  height: 5.5rem;
+}
+
+.book-cover-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  display: block;
+  border-radius: 4px;
+  filter: drop-shadow(0 8px 16px rgba(30, 41, 59, 0.14));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.book-card-item:hover .book-cover-3d-img,
+.book-card-hover:hover .book-cover-3d-img {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 12px 20px rgba(30, 41, 59, 0.2));
+}
+
+/* 夜覽模式：給白色封面加上柔和微光外暈，避免在黑底上太刺眼 */
+html.night-mode .book-cover-3d-img {
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.75));
+}

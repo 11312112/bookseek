@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>書店地圖｜覓書 BookSeek</title>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Leaflet 地圖套件 CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <!-- 連結外部獨立 CSS 檔案 -->
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    (function () {
+      const hour = new Date().getHours();
+      const autoNight = hour >= 16 || hour < 5;
+      const savedManual = sessionStorage.getItem('bookseek_manual_night');
+      const isNight = savedManual !== null ? savedManual === 'true' : autoNight;
+      if (isNight) {
+        document.documentElement.classList.add('night-mode');
+      }
+    })();
+  </script>
+</head>
+<body data-page="map">
+
+  <header class="site-header sticky-top">
+    <div class="container-seek d-flex align-items-center justify-content-between gap-3" style="height: 4rem;">
+      <!-- Brand Logo -->
+      <button onclick="navigateTo('home')" class="brand-btn btn border-0 p-0 d-flex align-items-center gap-2 text-start">
+        <div class="brand-logo-box d-flex align-items-center justify-content-center shadow-sm">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title font-serif-tc fw-bold fs-5 text-forest d-block lh-1" style="letter-spacing: 0.025em;">覓書 BookSeek</span>
+        </div>
+      </button>
+
+      <!-- Desktop Nav Links -->
+      <nav class="d-none d-md-flex align-items-center gap-1">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-btn btn border-0 px-3 py-2 rounded-3 small fw-medium">首頁精選</button>
+        <button data-nav="search" onclick="navigateTo('search')" class="nav-btn btn border-0 px-3 py-2 rounded-3 small fw-medium">書籍查詢</button>
+        <button data-nav="map" onclick="navigateTo('map')" class="nav-btn btn border-0 px-3 py-2 rounded-3 small fw-medium">書店地圖</button>
+        <button data-nav="review" onclick="navigateTo('review')" class="nav-btn btn border-0 px-3 py-2 rounded-3 small fw-medium">發表心得</button>
+        <button data-nav="wishlist" onclick="navigateTo('wishlist')" class="nav-btn btn border-0 px-3 py-2 rounded-3 small fw-medium d-flex align-items-center gap-2">
+          <span>待買書櫃</span>
+          <span id="desktop-wishlist-badge" class="bg-forest text-white fw-bold px-2 py-0 rounded-pill" style="font-size: 12px;">0</span>
+        </button>
+      </nav>
+
+      <!-- 右側工具列：會員登入 + 夜覽模式切換按鈕 + 手機搜尋 -->
+      <div class="d-flex align-items-center gap-2">
+        <div id="auth-header-area">
+          <button
+            onclick="openAuthModal('login')"
+            class="btn btn-sm btn-forest px-3 py-1 rounded-pill fw-semibold d-flex align-items-center gap-1 shadow-sm"
+            style="font-size: 12px;"
+          >
+            <span>👤</span>
+            <span>會員登入</span>
+          </button>
+        </div>
+        <button
+          id="night-mode-toggle"
+          onclick="toggleNightModeManual()"
+          title="16:00~05:00 自動開啟夜覽模式，亦可手動切換"
+          class="night-toggle-btn d-flex align-items-center gap-1"
+        >
+          <span id="night-mode-icon">☀️</span>
+          <span id="night-mode-label">日間模式</span>
+        </button>
+
+        <button onclick="navigateTo('search', true)" class="btn btn-sm border-0 d-md-none p-2 rounded-3 text-ink" aria-label="快速搜尋">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+<!-- 主要內容區塊（完全對齊 search.html 比例） -->
+  <main class="flex-grow-1 container-seek w-100 py-4">
+    <section id="view-map" class="view-section fade-in d-flex flex-column gap-4">
+      <!-- 1. 頂部標題與分類篩選列（與 search.html 高度、內距 100% 一致） -->
+      <div class="bg-card border border-line rounded-4 p-4 shadow-sm">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+          <div>
+            <h1 class="font-serif-tc fs-4 fw-bold text-ink mb-1">實體書店與閱讀據點地圖</h1>
+            <p class="small text-muted-custom mb-0">透過書店類型快速篩選，點擊下方書店卡片即可在地圖上自動定位</p>
+          </div>
+          <span id="bookstore-result-count" class="badge-pill small fw-medium bg-forest-pale text-forest px-3 py-1 rounded-pill align-self-start align-self-sm-auto">
+            共 6 間書店
+          </span>
+        </div>
+
+        <!-- 雙條件篩選列：品牌 ＋ 地區 -->
+        <div class="d-flex flex-column gap-2">
+          <!-- 第一排：品牌篩選 -->
+          <div class="d-flex align-items-center gap-2 overflow-auto pb-1 pb-md-0" id="bookstore-brand-filters">
+            <span class="small fw-bold text-muted-custom text-nowrap me-1">書店品牌：</span>
+            <button data-store-brand="all" onclick="setBookstoreBrand('all')" class="store-brand-pill active btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-forest text-white border-0">全部品牌</button>
+            <button data-store-brand="誠品書店" onclick="setBookstoreBrand('誠品書店')" class="store-brand-pill btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-paper border border-line text-ink">誠品書店</button>
+            <button data-store-brand="金石堂書店" onclick="setBookstoreBrand('金石堂書店')" class="store-brand-pill btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-paper border border-line text-ink">金石堂書店</button>
+          </div>
+
+          <!-- 第二排：地區篩選 -->
+          <div class="d-flex align-items-center gap-2 overflow-auto pb-1 pb-md-0" id="bookstore-category-filters">
+            <span class="small fw-bold text-muted-custom text-nowrap me-1">所在地區：</span>
+            <button data-store-cat="all" onclick="setBookstoreCategory('all')" class="store-cat-pill active btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-forest text-white border-0">全部地區</button>
+            <button data-store-cat="north" onclick="setBookstoreCategory('north')" class="store-cat-pill btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-paper border border-line text-ink">北部</button>
+            <button data-store-cat="central" onclick="setBookstoreCategory('central')" class="store-cat-pill btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-paper border border-line text-ink">中部</button>
+            <button data-store-cat="south" onclick="setBookstoreCategory('south')" class="store-cat-pill btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-paper border border-line text-ink">南部</button>
+            <button data-store-cat="east" onclick="setBookstoreCategory('east')" class="store-cat-pill btn btn-sm px-3 py-1 rounded-3 fw-semibold text-nowrap bg-paper border border-line text-ink">東部</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 互動地圖區塊（精巧比例，不佔滿整個畫面） -->
+      <div class="bg-card border border-line rounded-4 p-3 shadow-sm">
+        <div id="bookstore-map" class="w-100 rounded-3 border border-line" style="height: 280px; z-index: 1;"></div>
+      </div>
+
+      <!-- 3. 三欄式書店卡片網格（與首頁、查書頁 100% 相同網格） -->
+      <div id="bookstore-list-container" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4"></div>
+    </section>
+  </main>
+
+  <!-- 全站共用頁尾 (Footer) -->
+  <footer class="site-footer border-top border-line bg-card-80 mt-5">
+    <div class="container-seek py-5">
+      <div class="row g-4 pb-4 border-bottom border-line">
+        <!-- 品牌簡介 -->
+        <div class="col-12 col-md-4">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="rounded-3 bg-forest text-white d-flex align-items-center justify-content-center" style="width: 1.75rem; height: 1.75rem; font-size: 12px;">📚</div>
+            <span class="brand-title font-serif-tc fw-bold fs-6 text-forest" style="letter-spacing: 0.025em;">覓書 BookSeek</span>
+          </div>
+          <p class="small text-muted-custom lh-base mb-0" style="font-size: 12px;">
+            專為愛書人打造的書籍評論與購書導流平台。透過防劇透翻頁書評卡與多通路快速搜尋，陪你找到下一本值得收藏的好書。
+          </p>
+        </div>
+
+        <!-- 網站導覽 -->
+        <div class="col-12 col-md-4">
+          <h3 class="fw-bold text-uppercase text-ink mb-2" style="font-size: 12px; letter-spacing: 0.05em;">快速導覽</h3>
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-1" style="font-size: 12px;">
+            <li><a href="index.html" class="text-muted-custom text-decoration-none">首頁精選推薦</a></li>
+            <li><a href="search.html" class="text-muted-custom text-decoration-none">書籍查詢與分類篩選</a></li>
+            <li><a href="map.html" class="text-muted-custom text-decoration-none">實體書店互動地圖</a></li>
+            <li><a href="review.html" class="text-muted-custom text-decoration-none">發表評分與讀後心得</a></li>
+            <li><a href="wishlist.html" class="text-muted-custom text-decoration-none">我的待買書櫃</a></li>
+          </ul>
+        </div>
+
+        <!-- 合作導流通路 -->
+        <div class="col-12 col-md-4">
+          <h3 class="fw-bold text-uppercase text-ink mb-2" style="font-size: 12px; letter-spacing: 0.05em;">支援購書通路搜尋</h3>
+          <div class="d-flex flex-wrap gap-1 mb-2" style="font-size: 11px;">
+            <span class="px-2 py-1 rounded bg-paper border border-line text-muted-custom">博客來</span>
+            <span class="px-2 py-1 rounded bg-paper border border-line text-muted-custom">誠品線上</span>
+            <span class="px-2 py-1 rounded bg-paper border border-line text-muted-custom">金石堂</span>
+            <span class="px-2 py-1 rounded bg-paper border border-line text-muted-custom">Readmoo 讀墨</span>
+          </div>
+          <p class="text-muted-custom mb-0" style="font-size: 11px;">
+            ※ 點擊各書通路按鈕將直接開啟該書於對應平台之搜尋結果頁。
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 text-muted-custom" style="font-size: 11px;">
+        <p class="mb-0">© 2026 覓書 BookSeek｜行動商務應用程式設計專題作品</p>
+        <p class="mb-0">支援桌機與行動裝置響應式瀏覽・16:00–05:00 自動夜覽模式</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 手機底部導覽列 -->
+  <nav class="mobile-nav d-md-none fixed-bottom d-flex justify-content-around align-items-center px-2 shadow-lg">
+    <button data-mob-nav="home" onclick="navigateTo('home')" class="mob-nav-btn btn border-0 d-flex flex-column align-items-center justify-content-center flex-fill py-1 fw-medium text-muted-custom" style="font-size: 12px;">
+      <svg width="20" height="20" class="mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+      <span>首頁</span>
+    </button>
+    <button data-mob-nav="search" onclick="navigateTo('search')" class="mob-nav-btn btn border-0 d-flex flex-column align-items-center justify-content-center flex-fill py-1 fw-medium text-muted-custom" style="font-size: 12px;">
+      <svg width="20" height="20" class="mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+      </svg>
+      <span>查書</span>
+    </button>
+    <button data-mob-nav="map" onclick="navigateTo('map')" class="mob-nav-btn btn border-0 d-flex flex-column align-items-center justify-content-center flex-fill py-1 fw-medium text-muted-custom" style="font-size: 12px;">
+      <svg width="20" height="20" class="mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      <span>書店地圖</span>
+    </button>
+    <button data-mob-nav="review" onclick="navigateTo('review')" class="mob-nav-btn btn border-0 d-flex flex-column align-items-center justify-content-center flex-fill py-1 fw-medium text-muted-custom" style="font-size: 12px;">
+      <svg width="20" height="20" class="mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+      </svg>
+      <span>寫心得</span>
+    </button>
+    <button data-mob-nav="wishlist" onclick="navigateTo('wishlist')" class="mob-nav-btn btn border-0 position-relative d-flex flex-column align-items-center justify-content-center flex-fill py-1 fw-medium text-muted-custom" style="font-size: 12px;">
+      <div class="position-relative">
+        <svg width="20" height="20" class="mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+        <span id="mobile-wishlist-badge" class="d-none position-absolute bg-amberwarm text-white fw-bold px-1 rounded-pill" style="top: -6px; right: -10px; font-size: 10px;">0</span>
+      </div>
+      <span>待買書櫃</span>
+    </button>
+  </nav>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast" class="toast-container-seek opacity-0">
+    <div id="toast-inner" class="bg-dark border border-secondary text-white small fw-medium px-4 py-2 rounded-pill shadow-lg d-flex align-items-center gap-2"></div>
+  </div>
+
+  <!-- 會員登入 / 註冊彈出視窗 (Auth Modal) -->
+  <div id="auth-modal" class="d-none auth-modal-backdrop">
+    <div class="bg-card border border-line rounded-4 w-100 p-4 p-sm-5 shadow-lg fade-in position-relative" style="max-width: 28rem;">
+      <button onclick="closeAuthModal()" class="btn btn-sm border-0 position-absolute text-muted-custom fs-6 fw-bold px-2" style="right: 1rem; top: 1rem;">✕</button>
+      <div class="mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="rounded-3 bg-forest text-white d-flex align-items-center justify-content-center small" style="width: 2rem; height: 2rem;">📚</span>
+          <h2 id="auth-modal-title" class="font-serif-tc fs-5 fw-bold text-ink mb-0">會員登入</h2>
+        </div>
+        <div class="row g-2 p-1 rounded-3 bg-paper border border-line mx-0">
+          <div class="col-6 px-1">
+            <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="btn btn-sm w-100 py-1 rounded-3 fw-bold bg-forest text-white border-0">會員登入</button>
+          </div>
+          <div class="col-6 px-1">
+            <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="btn btn-sm w-100 py-1 rounded-3 fw-bold text-muted-custom border-0">免費註冊</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">電子信箱 / 帳號</label>
+          <input id="login-email" type="email" required placeholder="例如：reader@bookseek.tw" class="form-control form-field px-3 py-2 rounded-3 small" />
+        </div>
+        <div>
+          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">密碼</label>
+          <input id="login-password" type="password" required placeholder="請輸入密碼" class="form-control form-field px-3 py-2 rounded-3 small" />
+        </div>
+        <button type="submit" class="btn btn-forest w-100 fw-semibold py-2 rounded-3 shadow-sm">立即登入</button>
+        <p class="text-center text-muted-custom mb-0" style="font-size: 11px;">💡 展示提示：可直接輸入任意信箱與密碼，或點上方「免費註冊」建立專屬暱稱。</p>
+      </form>
+
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="d-none d-flex flex-column gap-3">
+        <div>
+          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">讀者暱稱（發表書評時自動帶入）</label>
+          <input id="reg-name" type="text" required placeholder="例如：臺東愛書人" class="form-control form-field px-3 py-2 rounded-3 small" />
+        </div>
+        <div>
+          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">電子信箱</label>
+          <input id="reg-email" type="email" required placeholder="example@mail.com" class="form-control form-field px-3 py-2 rounded-3 small" />
+        </div>
+        <div>
+          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">設定密碼</label>
+          <input id="reg-password" type="password" required minlength="4" placeholder="至少 4 碼" class="form-control form-field px-3 py-2 rounded-3 small" />
+        </div>
+        <button type="submit" class="btn btn-amberwarm w-100 fw-semibold py-2 rounded-3 shadow-sm">完成註冊並登入</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Leaflet 地圖套件 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <!-- 應用程式資料庫與互動邏輯 -->
+  <script src="app.js"></script>
+</body>
+</html>
