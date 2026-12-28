@@ -1370,9 +1370,7 @@ function renderCatalog(resetPage = false) {
   const pageBooks = filtered.slice(startOffset, startOffset + BOOKS_PER_PAGE);
 
   if (countBadge) {
-    countBadge.textContent = totalItems > BOOKS_PER_PAGE
-      ? `共 ${totalItems} 本書籍（第 ${currentPageNum} / ${totalPages} 頁）`
-      : `共 ${totalItems} 本書籍`;
+    countBadge.textContent = `共 ${totalItems} 本書籍`;
   }
 
   if (totalItems === 0) {
@@ -2213,7 +2211,8 @@ function renderAuthHeader() {
         <button type="button" onclick="logoutUser()" class="btn btn-link p-0 text-decoration-none text-muted-custom ms-1 fw-medium" style="font-size: 11px;" title="登出帳號">登出</button>
       </div>
     `;
-  } else {
+  } 
+  else {
     area.innerHTML = `
       <button
         type="button"
@@ -2245,42 +2244,70 @@ function closeAuthModal() {
 
 function switchAuthTab(tab) {
   const isLogin = tab === 'login';
-  const titleEl = document.getElementById('auth-modal-title');
+  const tabsWrap = document.getElementById('auth-tabs');
   const loginForm = document.getElementById('login-form');
   const regForm = document.getElementById('register-form');
   const tabLogin = document.getElementById('tab-login');
   const tabReg = document.getElementById('tab-register');
 
-  if (titleEl) titleEl.textContent = isLogin ? '會員登入' : '註冊新會員';
   if (loginForm) loginForm.classList.toggle('d-none', !isLogin);
   if (regForm) regForm.classList.toggle('d-none', isLogin);
 
-  if (tabLogin) {
-    tabLogin.className = isLogin
-      ? 'btn btn-sm w-100 py-1 rounded-3 fw-bold bg-forest text-white border-0'
-      : 'btn btn-sm w-100 py-1 rounded-3 fw-bold text-muted-custom border-0';
+  if (tabsWrap) tabsWrap.classList.toggle('is-register', !isLogin);
+  if (tabLogin) tabLogin.classList.toggle('active', isLogin);
+  if (tabReg) tabReg.classList.toggle('active', !isLogin);
+}
+
+// ==================== 註冊會員資料庫 (LocalStorage 持久化) ====================
+function loadRegisteredUsers() {
+  try {
+    const saved = localStorage.getItem('bookseek_registered_users_v1');
+    return saved ? JSON.parse(saved) : [];
+  } catch (e) {
+    return [];
   }
-  if (tabReg) {
-    tabReg.className = !isLogin
-      ? 'btn btn-sm w-100 py-1 rounded-3 fw-bold bg-forest text-white border-0'
-      : 'btn btn-sm w-100 py-1 rounded-3 fw-bold text-muted-custom border-0';
-  }
+}
+
+function saveRegisteredUsers(users) {
+  try {
+    localStorage.setItem('bookseek_registered_users_v1', JSON.stringify(users));
+  } catch (e) {}
 }
 
 function handleLoginSubmit(e) {
   e.preventDefault();
-  const email = document.getElementById('login-email').value.trim();
-  const defaultName = email.split('@')[0] || '愛書會員';
-  saveUserToStorage({ name: defaultName, email });
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+
+  const users = loadRegisteredUsers();
+  // 檢查是否有註冊過此信箱
+  const foundUser = users.find((u) => u.email.toLowerCase() === email);
+
+  if (!foundUser) {
+    showToast('此信箱尚未註冊，請先點上方「免費註冊」', '⚠️');
+    return;
+  }
+
+  // 檢查密碼是否相符
+  if (foundUser.password !== password) {
+    showToast('密碼錯誤，請重新輸入', '⚠️');
+    return;
+  }
+
+  // 登入成功
+  saveUserToStorage({ name: foundUser.name, email: foundUser.email });
   wishlistIds = loadWishlistFromStorage();
   closeAuthModal();
+
+  // 清空密碼欄位以策安全
+  document.getElementById('login-password').value = '';
 
   if (pendingWishlistBookId) {
     const bookToAdd = pendingWishlistBookId;
     pendingWishlistBookId = null;
     toggleWishlist(bookToAdd, true);
   } else {
-    showToast(`歡迎回來，${defaultName}！待買書櫃已解鎖`, '🔓');
+    showToast(`歡迎回來，${foundUser.name}！待買書櫃已解鎖`, '🔓');
     refreshCurrentViewAfterAuthChange();
   }
 }
@@ -2288,11 +2315,33 @@ function handleLoginSubmit(e) {
 function handleRegisterSubmit(e) {
   e.preventDefault();
   const name = document.getElementById('reg-name').value.trim();
-  const email = document.getElementById('reg-email').value.trim();
-  if (!name || !email) return;
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const password = document.getElementById('reg-password').value;
+  if (!name || !email || !password) return;
+
+  const users = loadRegisteredUsers();
+  // 防止重複註冊同一個信箱
+  if (users.some((u) => u.email.toLowerCase() === email)) {
+    showToast('此電子信箱已經註冊過，請直接登入', '⚠️');
+    switchAuthTab('login');
+    document.getElementById('login-email').value = email;
+    return;
+  }
+
+  // 寫入已註冊名單
+  const newUser = { name, email, password };
+  users.push(newUser);
+  saveRegisteredUsers(users);
+
+  // 註冊完直接登入
   saveUserToStorage({ name, email });
   wishlistIds = loadWishlistFromStorage();
   closeAuthModal();
+
+  // 清空註冊表單
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-email').value = '';
+  document.getElementById('reg-password').value = '';
 
   if (pendingWishlistBookId) {
     const bookToAdd = pendingWishlistBookId;
