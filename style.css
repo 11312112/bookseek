@@ -744,3 +744,20 @@ html.night-mode::-webkit-scrollbar-thumb {
 html.night-mode .book-cover-3d-img {
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.75));
 }
+
+/* 防止會員登入按鈕在手機版換行 */
+#login-btn,
+.auth-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 手機版稍微縮小按鈕內距與字體，避免把其他圖示擠出去 */
+@media (max-width: 640px) {
+  #login-btn,
+  .auth-btn {
+    padding: 6px 10px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
