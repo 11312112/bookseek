@@ -12,10 +12,6 @@ function applyNightModeUI() {
   document.body.classList.toggle('night-mode', isNightMode);
   const iconEl = document.getElementById('night-mode-icon');
   const labelEl = document.getElementById('night-mode-label');
-  if (iconEl && labelEl) {
-    iconEl.textContent = isNightMode ? '🌙' : '☀️';
-    labelEl.textContent = isNightMode ? '夜覽模式' : '日間模式';
-  }
   updateNavButtonsStyle();
 }
 
