@@ -61,7 +61,7 @@
             type="button"
             onclick="openAuthModal('login')"
             class="btn btn-sm btn-forest px-3 py-1 rounded-pill fw-semibold d-flex align-items-center gap-1 shadow-sm"
-            style="font-size: 12px;"
+            style="font-size: 12px"
           >
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -103,7 +103,7 @@
         </p>
         <div class="d-flex flex-wrap justify-content-center gap-2">
           <button onclick="openAuthModal('login')" class="btn btn-forest px-4 py-2 rounded-3 small fw-semibold shadow-sm">
-            👤 立即登入開始撰寫
+            立即登入開始撰寫
           </button>
           <button onclick="openAuthModal('register')" class="btn bg-paper border border-line text-ink px-4 py-2 rounded-3 small fw-semibold">
             免費註冊新帳號
@@ -251,7 +251,11 @@
         <!-- 品牌簡介 -->
         <div class="col-12 col-md-4">
           <div class="d-flex align-items-center gap-2 mb-2">
-            <div class="rounded-3 bg-forest text-white d-flex align-items-center justify-content-center" style="width: 1.75rem; height: 1.75rem; font-size: 12px;">📚</div>
+            <div class="rounded-3 bg-forest text-white d-flex align-items-center justify-content-center" style="width: 1.75rem; height: 1.75rem;">
+  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+  </svg>
+</div>
             <span class="brand-title font-serif-tc fw-bold fs-6 text-forest" style="letter-spacing: 0.025em;">覓書 BookSeek</span>
           </div>
           <p class="small text-muted-custom lh-base mb-0" style="font-size: 12px;">
@@ -338,41 +342,45 @@
 
   <!-- ==================== 會員登入 / 註冊彈出視窗 (Auth Modal) ==================== -->
   <div id="auth-modal" class="d-none auth-modal-backdrop">
-    <div class="bg-card border border-line rounded-4 w-100 p-4 p-sm-5 shadow-lg fade-in position-relative" style="max-width: 28rem;">
+    <div class="bg-card border border-line rounded-4 w-100 p-4 p-sm-5 shadow-lg fade-in position-relative" style="max-width: 26rem;">
       <!-- 關閉按鈕 -->
-      <button onclick="closeAuthModal()" class="btn btn-sm border-0 position-absolute text-muted-custom fs-6 fw-bold px-2" style="right: 1rem; top: 1rem;">✕</button>
+      <button onclick="closeAuthModal()" class="btn btn-sm border-0 position-absolute text-muted-custom fs-6 fw-bold px-2" style="right: 1rem; top: 1rem;" aria-label="關閉">✕</button>
 
       <!-- 標題與切換頁籤 -->
       <div class="mb-4">
         <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="rounded-3 bg-forest text-white d-flex align-items-center justify-content-center small" style="width: 2rem; height: 2rem;">📚</span>
-          <h2 id="auth-modal-title" class="font-serif-tc fs-5 fw-bold text-ink mb-0">會員登入</h2>
+          <span class="rounded-3 bg-forest text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 2rem; height: 2rem;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </span>
+          <h2 id="auth-modal-title" class="font-serif-tc fs-5 fw-bold text-ink mb-0">覓書 BookSeek</h2>
         </div>
 
-        <div class="row g-2 p-1 rounded-3 bg-paper border border-line mx-0">
-          <div class="col-6 px-1">
-            <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="btn btn-sm w-100 py-1 rounded-3 fw-bold bg-forest text-white border-0">會員登入</button>
-          </div>
-          <div class="col-6 px-1">
-            <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="btn btn-sm w-100 py-1 rounded-3 fw-bold text-muted-custom border-0">免費註冊</button>
-          </div>
+        <div id="auth-tabs" class="auth-tabs">
+          <div class="auth-tab-slider"></div>
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="auth-tab-btn active">登入</button>
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="auth-tab-btn">免費註冊</button>
         </div>
       </div>
 
       <!-- 登入表單 -->
       <form id="login-form" onsubmit="handleLoginSubmit(event)" class="d-flex flex-column gap-3">
         <div>
-          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">電子信箱 / 帳號</label>
-          <input id="login-email" type="email" required placeholder="例如：reader@bookseek.tw" class="form-control form-field px-3 py-2 rounded-3 small" />
+          <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">電子信箱</label>
+          <input id="login-email" type="email" required placeholder="reader@bookseek.tw" class="form-control form-field px-3 py-2 rounded-3 small" />
         </div>
         <div>
           <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">密碼</label>
           <input id="login-password" type="password" required placeholder="請輸入密碼" class="form-control form-field px-3 py-2 rounded-3 small" />
         </div>
-        <button type="submit" class="btn btn-forest w-100 fw-semibold py-2 rounded-3 shadow-sm">
+        <button type="submit" class="btn btn-forest w-100 fw-semibold py-2 mt-1 rounded-3 shadow-sm">
           立即登入
         </button>
-        <p class="text-center text-muted-custom mb-0" style="font-size: 11px;">💡 展示提示：可直接輸入任意信箱與密碼，或點上方「免費註冊」建立專屬暱稱。</p>
+        <p class="text-center text-muted-custom mb-0 lh-base" style="font-size: 11px;">
+          請使用已註冊的帳號與密碼登入<br />
+          尚未有帳號？請點上方「免費註冊」
+        </p>
       </form>
 
       <!-- 註冊表單 -->
@@ -387,15 +395,14 @@
         </div>
         <div>
           <label class="form-label fw-bold text-ink mb-1" style="font-size: 12px;">設定密碼</label>
-          <input id="reg-password" type="password" required minlength="4" placeholder="至少 4 碼" class="form-control form-field px-3 py-2 rounded-3 small" />
+          <input id="reg-password" type="password" required minlength="6" placeholder="至少 6 碼" class="form-control form-field px-3 py-2 rounded-3 small" />
         </div>
-        <button type="submit" class="btn btn-amberwarm w-100 fw-semibold py-2 rounded-3 shadow-sm">
+        <button type="submit" class="btn btn-forest w-100 fw-semibold py-2 mt-1 rounded-3 shadow-sm">
           完成註冊並登入
         </button>
       </form>
     </div>
   </div>
-
   <!-- Bootstrap 5.3.3 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- 應用程式資料庫與互動邏輯 -->
