@@ -761,3 +761,19 @@ html.night-mode .book-cover-3d-img {
     gap: 4px;
   }
 }
+
+/* 用 CSS 直接控制太陽/月亮圖示與文字，避免頁面載入時閃爍 */
+.night-mode-icon-moon,
+.night-mode-label-night {
+  display: none;
+}
+
+html.night-mode .night-mode-icon-sun,
+html.night-mode .night-mode-label-day {
+  display: none;
+}
+
+html.night-mode .night-mode-icon-moon,
+html.night-mode .night-mode-label-night {
+  display: inline;
+}
