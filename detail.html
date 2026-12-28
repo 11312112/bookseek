@@ -75,10 +75,15 @@
           title="16:00~05:00 自動開啟夜覽模式，亦可手動切換"
           class="night-toggle-btn d-flex align-items-center gap-1"
         >
-          <span id="night-mode-icon">☀️</span>
-          <span id="night-mode-label" class="d-none d-sm-inline">日間模式</span>
+          <span id="night-mode-icon">
+            <span class="night-mode-icon-sun">☀️</span>
+            <span class="night-mode-icon-moon">🌙</span>
+          </span>
+          <span id="night-mode-label" class="d-none d-sm-inline">
+            <span class="night-mode-label-day">日間模式</span>
+            <span class="night-mode-label-night">夜覽模式</span>
+          </span>
         </button>
-
         <button onclick="navigateTo('search', true)" class="btn btn-sm border-0 d-md-none p-2 rounded-3 text-ink" aria-label="快速搜尋">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
